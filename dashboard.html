@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}— Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<div class="mb-8">
+  <h1 class="text-3xl font-bold text-slate-800">Dashboard</h1>
+  <p class="text-slate-500 mt-1">AI-generated review requests sent automatically after every appointment.</p>
+</div>
+
+<!-- Stat cards -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+  <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+    <p class="text-xs text-slate-400 uppercase tracking-wide font-semibold mb-1">Messages Sent</p>
+    <p class="text-4xl font-bold text-emerald-500">{{ stats.sent }}</p>
+  </div>
+  <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+    <p class="text-xs text-slate-400 uppercase tracking-wide font-semibold mb-1">Scheduled</p>
+    <p class="text-4xl font-bold text-amber-500">{{ stats.pending }}</p>
+  </div>
+  <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+    <p class="text-xs text-slate-400 uppercase tracking-wide font-semibold mb-1">Businesses</p>
+    <p class="text-4xl font-bold text-indigo-500">{{ stats.businesses }}</p>
+  </div>
+  <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+    <p class="text-xs text-slate-400 uppercase tracking-wide font-semibold mb-1">Delivery Rate</p>
+    <p class="text-4xl font-bold text-slate-700">{{ stats.rate }}</p>
+  </div>
+</div>
+
+<!-- Two-column layout -->
+<div class="grid md:grid-cols-3 gap-6">
+
+  <!-- Business list -->
+  <div>
+    <h2 class="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-3">Active Businesses</h2>
+    <div class="flex flex-col gap-3">
+      {% for biz in businesses %}
+      <a href="/business/{{ biz.id }}"
+         class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 hover:border-indigo-300 hover:shadow-md transition group">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl
+            {% if biz.industry == 'Barbershop' %}bg-blue-100{% else %}bg-orange-100{% endif %}">
+            {% if biz.industry == 'Barbershop' %}✂️{% else %}🍽️{% endif %}
+          </div>
+          <div>
+            <p class="font-semibold text-slate-800 group-hover:text-indigo-600 transition">{{ biz.name }}</p>
+            <p class="text-xs text-slate-400">{{ biz.industry }}</p>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+
+    <!-- How it works -->
+    <div class="mt-6 bg-indigo-50 rounded-2xl p-5 border border-indigo-100">
+      <h3 class="font-semibold text-indigo-800 mb-3 text-sm">How it works</h3>
+      <ol class="space-y-2 text-xs text-indigo-700">
+        <li class="flex gap-2"><span class="font-bold">1.</span> Business uploads customer CSV after each appointment</li>
+        <li class="flex gap-2"><span class="font-bold">2.</span> Claude AI writes a personalized review request per customer</li>
+        <li class="flex gap-2"><span class="font-bold">3.</span> Message is scheduled for 2 hours post-appointment</li>
+        <li class="flex gap-2"><span class="font-bold">4.</span> SMS fires automatically via Twilio</li>
+        <li class="flex gap-2"><span class="font-bold">5.</span> More reviews → higher Google ranking → more customers</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- Recent message feed -->
+  <div class="md:col-span-2">
+    <h2 class="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-3">Recent Messages</h2>
+    <div class="flex flex-col gap-3">
+      {% for msg in messages %}
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="font-semibold text-slate-800 text-sm">{{ msg.customer_name }}</span>
+              <span class="text-slate-300">·</span>
+              <span class="text-xs text-slate-400">{{ msg.business_name }}</span>
+            </div>
+            <!-- SMS bubble -->
+            <div class="bg-slate-800 text-white text-sm rounded-2xl rounded-tl-sm px-4 py-3 max-w-prose leading-relaxed">
+              {{ msg.body }}
+            </div>
+            <p class="text-xs text-slate-400 mt-2">
+              {% if msg.sent_at %}
+                Sent {{ msg.sent_at[:16] }} UTC
+              {% else %}
+                Scheduled for {{ msg.scheduled_at[:16] }} UTC
+              {% endif %}
+            </p>
+          </div>
+          <span class="shrink-0 text-xs font-semibold px-3 py-1 rounded-full
+            {% if msg.status == 'sent' %}bg-emerald-100 text-emerald-700
+            {% elif msg.status == 'pending' %}bg-amber-100 text-amber-700
+            {% else %}bg-red-100 text-red-700{% endif %}">
+            {{ msg.status | upper }}
+          </span>
+        </div>
+      </div>
+      {% else %}
+      <p class="text-slate-400 text-sm">No messages yet. Run <code>python seed.py</code> to load demo data.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}
